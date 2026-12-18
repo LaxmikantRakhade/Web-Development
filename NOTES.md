@@ -512,6 +512,17 @@ node file.js               // JS file chalao
 2. File wale folder mein jao: `cd week-1-website`
 3. Chalao: `node Sync.js` (`.js` lagana zaroori nahi, `node Sync` bhi chalega)
 
+**Terminal se file banana aur usme likhna**
+```
+touch b.txt                  // khali file banao
+echo "hello" > b.txt         // > : purana sab mita ke "hello" likho (overwrite)
+echo "next line" >> b.txt    // >> : purana rakho, end mein jodo (append)
+cat b.txt                    // file mein kya hai, dekho
+cat > b.txt                  // kai lines type karo, phir Ctrl + D se save (overwrite)
+nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter, Ctrl + X = bahar
+```
+⚠️ `>` aur `>>` mein farak yaad rakho. Galti se `>` lagaya toh file ka purana content chala jaayega.
+
 - **Tab** dabao toh naam apne aap poora ho jaata hai.
 - **↑ (up arrow)** dabao toh pichhli command wapas aa jaati hai, baar-baar type nahi karna padta.
 - Program atak jaaye (jaise readline input ka wait) toh **Ctrl + C** se band karo.

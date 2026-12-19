@@ -40,22 +40,3 @@ function callback() {
 }
 
 p.then(callback);               // resolve() chalte hi callback chalega
-
-
-
-// Promise jo value ke saath resolve hota hai (naam p3 / callback3, taaki upar wale p / callback se clash na ho)
-function promiseFn(resolve) {
-    let c = 0;
-    for (let i = 0; i < 100000000; i++) {   // bada loop, thoda time lagega
-        c++;
-    }
-    resolve("hi there harkirat");            // loop khatam => ye value promise ke andar chali gayi
-}
-
-const p3 = new Promise(promiseFn);           // promiseFn turant chalta hai (loop yahin block karta hai)
-
-function callback3(str) {                    // str = jo value resolve() mein di thi
-    console.log(str);
-}
-
-p3.then(callback3);                          // print: hi there harkirat

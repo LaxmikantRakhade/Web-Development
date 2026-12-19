@@ -10,17 +10,24 @@
 4. [Async JavaScript](#4-async-javascript)
 5. [File padhna (fs)](#5-file-padhna-fs)
 6. [User se input](#6-user-se-input)
-7. [Promises](#7-promises-in-progress)
-8. [Terminal aur Folder](#8-terminal-aur-folder)
-9. [Meri Galtiyan](#9-meri-galtiyan)
+7. [Promises aur Async/Await](#7-promises-aur-asyncawait)
+8. [Classes](#8-classes)
+9. [Terminal aur Folder](#9-terminal-aur-folder)
+10. [Meri Galtiyan](#10-meri-galtiyan)
 
 ---
 
 ## 1. HTML
 **Kya hai:** page ka *structure* (kya dikhega). Practice file: `index.html`
 
+**Metadata:** page ke baare mein jaankari jo page pe nahi dikhti, jaise tab ka title, URL preview, description. Ye sab `<head>` tag mein jaata hai.
+
 ```html
-<head><title>My First Website</title></head>  <!-- tab pe jo naam dikhta hai -->
+<head>                                         <!-- metadata yahan: user ko page pe nahi dikhta -->
+    <title>My First Website</title>            <!-- tab pe jo naam dikhta hai -->
+    <meta charset="UTF-8" />                   <!-- text encoding -->
+    <link rel="stylesheet" href="style.css" /> <!-- CSS file joda -->
+</head>
 <body> ... </body>                            <!-- page pe jo dikhta hai -->
 
 <h1> ... </h1>          <!-- sabse bada heading, h6 sabse chhota -->
@@ -34,13 +41,15 @@
 <a target="_blank" href="https://google.com">google</a>  <!-- link, naya tab -->
 
 <img width="600" src="photo.jpg" />                 <!-- image -->
-<input type="text" placeholder="Enter your name" /> <!-- input box -->
+<input type="text" placeholder="Enter your name" /> <!-- input box; self-closing, </input> nahi lagta -->
+<!-- type, placeholder = attributes (tag ki extra settings) -->
 <button>Resume</button>                             <!-- button -->
 ```
 
 **⭐ Interview**
 - **div vs span?** div block hai (poori width, nayi line). span inline hai (sirf content jitni jagah).
 - **`target="_blank"` kya karta hai?** link naye tab mein kholta hai.
+- **`<head>` vs `<body>`?** head mein metadata (title, CSS link), body mein jo page pe dikhta hai.
 
 ---
 
@@ -70,8 +79,21 @@ margin: 10px;                     /* border ke BAHAR ki jagah */
 border-radius: 5px;               /* gol kone */
 box-shadow: 2px 10px 20px orange; /* parchhai */
 cursor: pointer;                  /* mouse pe haath ka icon */
-float: right;                     /* right side chipka do */
+float: right;                     /* right side chipka do (purana tareeka, flex better) */
+justify-content: center;          /* flex mein beech mein (purane <center> tag se better) */
+
+padding-block: 20px;              /* top + bottom */
+padding-inline: 40px;             /* left + right */
 ```
+
+**Colors: Hex vs RGB**
+```css
+color: rgb(255, 0, 0);   /* red, green, blue: har ek 0 se 255 tak */
+color: #ff0000;          /* hex: same red. ff = 255, 00 = 0 */
+color: red;              /* naam se bhi */
+```
+
+**Flexbox vs Float:** `display: flex` divs ko ek ke bagal mein rakhta hai aur align karna aasaan hai. `float` purana tareeka hai, layout bigad deta hai. **Flex hi use karo.**
 
 **⭐ Interview**
 - **padding vs margin?** padding andar ki jagah, margin bahar ki.
@@ -82,6 +104,46 @@ float: right;                     /* right side chipka do */
 
 ## 3. JavaScript Basics
 **Kya hai:** page ko *kaam karne wala* banana (logic). Practice: `index.js`
+
+### JS kaisi language hai
+**1. Interpreted / JIT (Just-In-Time):** code line by line chalta hai, pehle poora binary nahi banta. Modern JS engine (V8) chalte-chalte code ko compile karta hai, isliye **JIT** kehte hain.
+```
+JS / Python  → code ──────────────────────→ line by line chalao
+C++ / Java   → code → compile (binary) ────→ phir chalao
+```
+
+**2. Dynamically typed:** variable ka type baad mein badal sakte ho. Type pehle se batana nahi padta.
+```js
+let x = 5;        // number
+x = "hello";      // ab string, koi error nahi
+x = true;         // ab boolean
+// C++/Java mein (statically typed): int x = 5; x = "hello"; → ❌ Error
+```
+
+**3. Garbage Collector (GC): memory ki automatic safai 🧹**
+Variable, array, object memory (RAM) mein jagah lete hain. Jo cheez ab kaam ki nahi, GC usko apne aap hata deta hai.
+**Rule:** jis cheez tak koi pahunch nahi sakta (koi reference nahi), wo garbage hai.
+```js
+let user = { name: "Laxmi" };  // object bana, user uski taraf point kar raha hai
+user = null;                   // ab koi point nahi kar raha → GC hata dega
+
+function greet() {
+    let msg = "Hello";         // function chalte waqt bana
+    console.log(msg);
+}
+greet();                       // function khatam → msg ki zaroorat nahi → GC saaf karega
+```
+**Real life:** object = gubbara 🎈, variable = dori. Dori haath mein hai toh gubbara bacha hai. Dori chhodi toh gubbara ud gaya.
+
+| Language | Memory kaun saaf karta hai |
+|---|---|
+| C / C++ | programmer khud (`free`, `delete`) |
+| JS, Java, Python | Garbage Collector apne aap |
+
+**⭐ Interview**
+- **JS compiled hai ya interpreted?** Interpreted / JIT compiled.
+- **Dynamically typed matlab?** type runtime pe decide hota hai, badal sakta hai.
+- **GC ka algorithm?** **Mark and Sweep**: 1) jo cheezein use ho rahi hain (pahunch sakte hain) un pe mark lagao ✅, 2) jin pe mark nahi laga, unhe hata do 🧹.
 
 ### Variables: data rakhne ka dabba
 ```js
@@ -103,6 +165,9 @@ undefined    // variable bana, value nahi di
 null         // jaan-boojh ke khali
 { }  [ ]     // object, array (array bhi object hi hai)
 ```
+| Primitive (simple, ek value) | Complex (bahut saari values) |
+|---|---|
+| number, string, boolean, undefined, null | object, array (aur class se bane objects) |
 
 ### Array: ek variable mein bahut saari values
 ```js
@@ -198,6 +263,12 @@ const filtered = arr.filter(user => user.age > 18 && user.gender === "male");
   "5" === 5    // false (string vs number)
   0 == false   // true  (isliye == risky hai)
   ```
+  | Compare | `==` | `===` |
+  |---|---|---|
+  | `5` aur `5` | true | true |
+  | `5` aur `"5"` | true 😬 | false ✅ |
+  | `0` aur `false` | true 😬 | false ✅ |
+  | `""` aur `0` | true 😬 | false ✅ |
 - **`"10" + 20` kya dega?** `"1020"`. String ke saath `+` jodta hai. Fix: `parseInt("10") + 20` = `30`.
 - **undefined vs null?** undefined = value di hi nahi. null = jaan-boojh ke khali rakhi.
 - **for loop vs filter?** filter chhota hai aur naya array deta hai, original nahi badalta.
@@ -236,6 +307,59 @@ console.log("Phone chala raha hoon");
 ```
 
 **Kaun se kaam async hote hain?** Jo time lete hain: timer (`setTimeout`), file padhna (`fs.readFile`), internet se data (`fetch`), database.
+
+### I/O bound vs CPU bound
+**I/O (Input/Output) heavy kaam:** program ko bahar ki cheez (disk, network, database) se data lana/bhejna padta hai, aur zyada time **wait** mein jaata hai. Examples: file padhna, timer, HTTP request.
+
+| | CPU bound | I/O bound |
+|---|---|---|
+| Kya rokta hai | CPU ki speed | disk/network ka wait |
+| Real life | 3 mile daudna 🏃 (poora time dimaag + pair busy) | paani ubaalna 🫖 (kettle pe rakho, tab tak kuch aur karo) |
+| Example | bada `for` loop (1 se 10 lakh ka sum) | `fs.readFile`, `fetch`, `setTimeout` |
+| Async se fayda? | nahi, CPU ko kaam karna hi padega | haan, wait ke time JS aur kaam kar leta hai |
+
+```js
+// CPU bound
+let ans = 0;
+for (let i = 1; i <= 1000000; i++) ans = ans + i;   // CPU lagaataar busy
+
+// I/O bound
+const fs = require("fs");
+const data = fs.readFileSync("a.txt", "utf-8");      // disk ka wait
+```
+
+**3 kaam (paani ubaalna, kapde dhona, parcel bhejna) kaise karoge?**
+1. **Ek ke baad ek (synchronous):** sabse slow.
+2. **Beech-beech mein switch karna (concurrently).**
+3. **Teeno shuru karke wait karo, jo pehle khatam ho usko pehle sambhalo** ← JS yahi karta hai (async).
+```js
+// Sync: a → b → c, ek ke baad ek
+const a = fs.readFileSync("a.txt", "utf-8");
+const b = fs.readFileSync("b.txt", "utf-8");
+
+// Async: teeno ek saath shuru, jo pehle padhi gayi uska callback pehle
+fs.readFile("a.txt", "utf-8", (err, data) => console.log(data));
+fs.readFile("b.txt", "utf-8", (err, data) => console.log(data));
+```
+⭐ **Concurrency ≠ Parallelism:** concurrency = ek insaan kai kaam beech-beech mein sambhale. Parallelism = kai insaan ek saath kaam karein. JS concurrent hai (single-threaded).
+
+### Functional arguments: function ko function mein bhejna
+Calculator: `+ - * /` ke liye alag function, aur ek `doOperation` jo batata hai kaunsa chalana hai.
+```js
+function sum(a, b) { return a + b; }
+function multiply(a, b) { return a * b; }
+
+// Approach 1: seedha function bulao
+console.log(sum(1, 2));                  // 3
+
+// Approach 2: kya karna hai, wo function argument mein bhejo
+function doOperation(a, b, op) {         // op = function (callback)
+    return op(a, b);                     // jo function mila, use chalao
+}
+console.log(doOperation(1, 2, sum));       // 3
+console.log(doOperation(1, 2, multiply));  // 2
+```
+Yahi idea **callback** ka base hai: `fs.readFile("a.txt", "utf-8", afterFileRead)` mein 3 arguments hain: string, string, **function**.
 
 ### Single-threaded
 **Definition:** JS ke paas ek hi "haath" (thread) hai. Ek time pe ek hi line chala sakta hai.
@@ -443,7 +567,7 @@ rl.question("Number daalo: ", function (n) {  // Enter dabane ke baad chalega (a
 
 ---
 
-## 7. Promises (in progress)
+## 7. Promises aur Async/Await
 **Definition:** Promise ek **object** hai jo kisi async kaam ke **future result** ko represent karta hai. Abhi result nahi hai, lekin "waada" hai ki baad mein ya toh result milega ya error.
 
 **Real life:** online khana order kiya. Order ID mili (promise). Ab do hi cheezein hongi: khana aayega (resolve) ya order cancel hoga (reject).
@@ -490,14 +614,420 @@ wait(1000)
     .then(() => console.log("3"));                         // phir 3
 ```
 
+> 💡 Promise **use** karna aasaan hai (`.then`). Apna promise **banana** mushkil part hai.
+
+### setTimeoutPromisified: callback wale function ko promise wala banana
+```js
+function setTimeoutPromisified(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms)); // ms baad resolve() chalega
+}
+setTimeoutPromisified(3000).then(() => console.log("3 seconds have passed"));
+```
+"Promisify" = callback wale function ko aisa banana ki wo promise lautaaye.
+
+### Promise ke andar kya hota hai (step by step)
+```js
+function random(resolve) {      // JS khud is function ko resolve deta hai
+    setTimeout(resolve, 3000);  // 3 sec baad resolve() => promise fulfilled
+}
+let p = new Promise(random);    // random TURANT (sync) chalta hai
+console.log(p);                 // Promise { <pending> }
+p.then(() => console.log("promise succeded")); // resolve() ke baad chalega
+```
+Output: `Promise { <pending> }` turant, phir 3 sec baad `promise succeded`.
+1. `new Promise(random)` → JS `random` ko turant call karta hai aur usko `resolve` (aur `reject`) function deta hai.
+2. Jab tak `resolve()` nahi chala, promise **pending** hai.
+3. `resolve()` chala → promise **fulfilled** → `.then()` wala function chalta hai.
+
+⭐ **Interview:** `new Promise(fn)` ke andar wala `fn` (executor) **sync** chalta hai, sirf `.then` wala part baad mein (async) chalta hai.
+
+### resolve() mein value bhejna
+```js
+function promiseFn(resolve) {
+    let c = 0;
+    for (let i = 0; i < 100000000; i++) c++;  // bhaari sync kaam, JS yahin ruka rehta hai
+    resolve("hi there harkirat");             // ye value promise mein store ho gayi
+}
+const p3 = new Promise(promiseFn);            // promiseFn turant chalta hai
+p3.then(str => console.log(str));             // str = resolve wali value
+```
+Output: `hi there harkirat`
+- `resolve(value)` mein jo do, wahi `.then(fn)` wale `fn` ko argument ban ke milta hai.
+- ⚠️ Promise mein lapetne se sync code async nahi ban jaata. Upar wala loop phir bhi JS ko block karega, kyunki executor sync chalta hai.
+
+⭐ **Interview:** `resolve("x")` → `.then(v => ...)` mein `v = "x"`. `reject(err)` → `.catch(e => ...)` mein `e = err`.
+
+### Callback hell: ek sawaal, 4 solutions
+**Q:** 1 sec baad `hi`, uske 3 sec baad `hello`, uske 5 sec baad `hello there`.
+
+**1. Callback hell (pyramid 😵)**
+```js
+setTimeout(function () {
+    console.log("hi");
+    setTimeout(function () {
+        console.log("hello");
+        setTimeout(function () {
+            console.log("hello there");
+        }, 5000);
+    }, 3000);
+}, 1000);
+```
+
+**2. Named functions (hell nahi, par flow samajhne ke liye upar-neeche jaana padta hai)**
+```js
+function step3Done() { console.log("hello there"); }
+function step2Done() { console.log("hello"); setTimeout(step3Done, 5000); }
+function step1Done() { console.log("hi"); setTimeout(step2Done, 3000); }
+setTimeout(step1Done, 1000);
+```
+
+**3. Promise chaining (seedhi line ✅)**
+```js
+setTimeoutPromisified(1000)
+    .then(function () {
+        console.log("hi");
+        return setTimeoutPromisified(3000);   // ⚠️ return zaroori, warna agla .then wait nahi karega
+    })
+    .then(function () {
+        console.log("hello");
+        return setTimeoutPromisified(5000);
+    })
+    .then(function () {
+        console.log("hello there");
+    });
+```
+⚠️ Promise ke andar `.then` ke andar `.then` likha (bina return ke) toh wahi **callback hell** wapas aa jaata hai.
+
+**4. Async/await (sabse saaf ✅✅)** ↓
+
+### Async / Await
+**Definition:** async code ko **sync jaisa dikhane** ka tareeka. Ye promises ke upar hi bana hai (**syntactic sugar**), `.then()` ki chain nahi likhni padti.
+- `async` function ke aage lagao → wo function hamesha promise lautata hai.
+- `await` promise ke aage lagao → jab tak promise resolve na ho, **sirf ye function** wahan rukta hai (baaki JS chalta rehta hai).
+
+```js
+async function solve() {
+    await setTimeoutPromisified(1000);  // 1 sec ruko
+    console.log("hi");
+    await setTimeoutPromisified(3000);  // 3 sec ruko
+    console.log("hello");
+    await setTimeoutPromisified(5000);  // 5 sec ruko
+    console.log("hello there");
+}
+solve();
+console.log("ye sabse pehle");          // solve wait kar raha hai, baaki code nahi rukta
+```
+**Dhyan rakho:**
+1. `await` sirf `async` function ke andar chalta hai.
+2. Normal `require` wali file (CommonJS) mein **top-level await** (function ke bahar) nahi chalta.
+3. Error pakadne ke liye `try / catch`:
+```js
+async function main() {
+    try {
+        const data = await readFilePromisified("a.txt");  // reject hua toh catch mein
+        console.log(data);
+    } catch (err) {
+        console.log("Error:", err);
+    }
+}
+```
+
+### Apna async function banana: cleanFile
+**Q:** file padho → aage-peeche ke space hatao (`trim`) → wapas file mein likho.
+
+**1. Callback approach**
+```js
+const fs = require("fs");
+function cleanFile(filePath, cb) {
+    fs.readFile(filePath, "utf-8", function (err, data) {
+        data = data.trim();                          // extra space hatao
+        fs.writeFile(filePath, data, function () {   // wapas likho
+            cb();                                    // kaam khatam, batao
+        });
+    });
+}
+cleanFile("a.txt", function () { console.log("file has been cleaned"); });
+```
+
+**2. Promisified approach**
+```js
+function cleanFile(filePath) {
+    return new Promise(function (resolve) {          // promise lautao
+        fs.readFile(filePath, "utf-8", function (err, data) {
+            data = data.trim();
+            fs.writeFile(filePath, data, function () {
+                resolve();                           // cb() ki jagah resolve()
+            });
+        });
+    });
+}
+async function main() {
+    await cleanFile("a.txt");
+    console.log("Done cleaning file");
+}
+main();
+```
+
+### Error handling: err-first callback vs reject
+```js
+// Callback: pehla argument error (err-first)
+fs.readFile("a.txt", "utf-8", function (err, data) {
+    if (err) console.log("Error while reading file");
+    else console.log(data);
+});
+
+// Promise: error reject() se bhejo, .catch() mein pakdo
+function readFilePromisified(filePath) {
+    return new Promise(function (resolve, reject) {
+        fs.readFile(filePath, "utf-8", function (err, data) {
+            if (err) reject("Error while reading file");  // fail → .catch()
+            else resolve(data);                           // success → .then()
+        });
+    });
+}
+readFilePromisified("a.txt")
+    .then(data => console.log(data))
+    .catch(err => console.log("Error: " + err));
+```
+
 **⭐ Interview**
 - **Promise ki states?** pending, fulfilled, rejected.
 - **`.then()` vs `.catch()`?** then success pe, catch error pe. Dono mein se ek hi chalta hai.
 - **Promise kyun, callback kyun nahi?** Callback ke andar callback ke andar callback = **callback hell** (padhna mushkil). Promise se `.then()` ki seedhi chain banti hai.
+- **Async/await kya hai?** Promises ke upar syntactic sugar. Code sync jaisa dikhta hai, chalta async hai.
+- **`await` poore program ko rokta hai?** Nahi, sirf us `async` function ko. Baaki code aur event loop chalte rehte hain.
+- **async function kya return karta hai?** Hamesha ek **Promise**.
+  ```js
+  async function f() { return 5; }
+  console.log(f());               // Promise { 5 }
+  f().then(v => console.log(v));  // 5
+  ```
+- **Callback mein error kaise, promise mein kaise?** Callback: err-first `(err, data)`. Promise: `reject()` + `.catch()`. Async/await: `try/catch`.
 
 ---
 
-## 8. Terminal aur Folder
+## 8. Classes
+**Definition:** Class ek **blueprint (saancha)** hai jisse same type ke bahut saare objects banaye ja sakte hain. Class mein **data (properties)** aur us data pe kaam karne wale **functions (methods)** ek saath rehte hain.
+
+**Real life:** "Rectangle" ek design hai. Usse banaye gaye har asli rectangle (2x4 black, 3x5 red) ko **object / instance** kehte hain.
+
+**Kyun?** Normal function mein object alag aur function alag hota hai (`Area(rect)`). Class mein data aur kaam ek jagah, aur `new` se jitne chaho utne object bana lo.
+
+```js
+class Rectangle {
+    constructor(width, height, color) {   // new Rectangle(...) karte hi ye chalta hai
+        this.width = width;                // this = jo naya object ban raha hai
+        this.height = height;
+        this.color = color;
+    }
+    area() {                               // method: object ka apna function
+        return this.width * this.height;   // this se usi object ka data
+    }
+    paint() {
+        console.log(`Painting with color ${this.color}`);
+    }
+}
+
+const rect = new Rectangle(2, 4, "black"); // object bana: {width:2, height:4, color:"black"}
+console.log(rect.area());                  // 8
+rect.paint();                              // Painting with color black
+
+const rect2 = new Rectangle(3, 5, "red");  // same class, naya object
+console.log(rect2.area());                 // 15
+```
+
+**Kaise kaam karta hai (step by step):**
+1. `new Rectangle(2, 4, "black")` → JS ek khali object banata hai.
+2. `constructor` chalta hai, `this` us khali object ko point karta hai, values set hoti hain.
+3. Object `rect` mein aa jaata hai.
+4. `rect.area()` → method ke andar `this` = `rect`, toh `2 * 4 = 8`.
+
+**Technical terms (code ki har cheez ka asli naam):**
+| Code | Technical naam | Matlab |
+|---|---|---|
+| `class Rectangle {}` | **Class declaration** | nayi class define karna |
+| `Rectangle` (capital R) | **PascalCase** naming convention | class ka naam capital se, taaki variable/function (camelCase: `rect`, `area`) se alag dikhe |
+| `constructor(...)` | **Constructor** | `new` pe auto chalne wala special method, object **initialize** karta hai |
+| `width, height, color` | **Parameters** | constructor ke input |
+| `this.width` | **Property / instance property / field** | object ke andar ka data |
+| `this` | **`this` keyword** | current object (instance) ka reference |
+| `area()`, `paint()` | **Methods** (prototype methods) | class ke andar ke functions, `function` keyword nahi lagta |
+| `return` | **Return statement** | value wapas bhejna |
+| `new` | **`new` operator** | class se object banana = **instantiation** |
+| `rect` | **Instance / object** | class se bani asli cheez |
+| `2, 4, "black"` | **Arguments** | parameters ko di gayi asli values |
+| `rect.area()` | **Method call / invocation**, `.` = **dot notation** | object ka method chalana |
+| `` `...${x}` `` | **Template literal** + **interpolation** | string ke andar variable |
+
+**Object literal vs Class se bana object** (dono key-value pair hi hain):
+```js
+const a = { width: 3, height: 2 };          // object literal: haath se banaya
+class Rectangle { constructor(w, h) { this.width = w; this.height = h; } area() { return this.width * this.height; } }
+const r = new Rectangle(2, 4);              // class se banaya
+
+console.log(a);                             // { width: 3, height: 2 }
+console.log(r);                             // Rectangle { width: 2, height: 4 }  ← aage class ka naam
+console.log(typeof a, typeof r);            // object object
+console.log(r instanceof Rectangle);        // true (a ke liye false)
+```
+| | Object literal `{}` | Class + `new` |
+|---|---|---|
+| Kaise bana | haath se likha | `new` se, constructor ne bhara |
+| Naye object | har baar poora dobara likho | `new Rectangle(3, 5)` ek line |
+| Function | alag likha (`Area(rect)`) | andar method (`rect.area()`) |
+| Same structure ki guarantee | nahi, key ki spelling galat ho sakti hai | haan, constructor hamesha same keys banata hai |
+| Methods | har object mein copy (agar andar likho) | ek hi copy **prototype** pe, sab objects share karte hain |
+
+**Key concepts (6):**
+1. **Class declaration:** `class` keyword. Andar properties (data) aur methods (functions).
+2. **Constructor:** `new` pe chalta hai, properties initialize karta hai.
+3. **Methods:** class ke functions, har instance use kar sakta hai.
+4. **Inheritance:** ek class doosri class ki properties/methods le sakti hai (`extends`).
+5. **Static methods:** class pe call hote hain, object pe nahi.
+6. **Getters / Setters:** property padhne/badalne ka tareeka khud decide karo.
+
+### Inheritance: code repeat mat karo
+`Rectangle` aur `Circle` dono mein `color` aur `paint()` same hain. Ye common cheezein ek **base (parent) class** `Shape` mein daalo, baaki class usse `extends` karein.
+```js
+class Shape {                                  // base / parent class
+    constructor(color) {
+        this.color = color;
+    }
+    paint() {
+        console.log(`Painting with color ${this.color}`);
+    }
+    area() {                                   // har shape ko apna area() banana hi padega
+        throw new Error('The area method must be implemented in the subclass');
+    }
+    getDescription() {
+        return `A shape with color ${this.color}`;
+    }
+}
+
+class Rectangle extends Shape {                // Shape ki saari cheezein mil gayi
+    constructor(width, height, color) {
+        super(color);                          // parent ka constructor → this.color set
+        this.width = width;                    // ⚠️ super() pehle, this baad mein
+        this.height = height;
+    }
+    area() {                                   // parent ka area() override kiya
+        return this.width * this.height;
+    }
+}
+
+class Circle extends Shape {
+    constructor(radius, color) {
+        super(color);
+        this.radius = radius;
+    }
+    area() {
+        return Math.PI * this.radius * this.radius;
+    }
+    getDescription() {
+        return `A circle with radius ${this.radius} and color ${this.color}`;
+    }
+}
+
+const c = new Circle(2, "red");
+console.log(c.area());            // 12.566...
+c.paint();                        // Painting with color red  ← Shape se aaya
+console.log(c.getDescription());  // A circle with radius 2 and color red
+```
+- **Parent / base / super class:** `Shape`. **Child / sub class:** `Rectangle`, `Circle`.
+- **`super(color)`:** parent ka constructor bulata hai. Child constructor mein `this` use karne se **pehle** zaroori, warna `ReferenceError`.
+- **Method overriding:** child ne parent wala method (`area`) apne hisaab se dobara likha. Child wala chalega.
+
+### Getters / Setters
+```js
+class Person {
+    constructor(name) { this._name = name; }
+    get name() { return this._name.toUpperCase(); }   // padhne pe chalta hai
+    set name(v) { if (v) this._name = v; }            // value dene pe chalta hai (khali naam nahi)
+}
+const p = new Person("laxmi");
+console.log(p.name);   // LAXMI  (() nahi lagta, property jaisa)
+p.name = "";           // setter ne mana kar diya
+console.log(p.name);   // LAXMI
+```
+
+### Built-in classes: pehle se bani hui
+```js
+const now = new Date();               // abhi ki date + time
+console.log(now.toISOString());       // 2026-12-18T08:43:00.000Z jaisa format
+
+const map = new Map();                // key-value store
+map.set('name', 'Alice');             // daalo
+map.set('age', 30);
+console.log(map.get('name'));         // Alice
+console.log(map.size);                // 2
+
+const p2 = new Promise(resolve => resolve("done"));  // Promise bhi ek class hai
+```
+**Map ke methods (students ke marks):**
+```js
+const marks = new Map();               // khali Map
+marks.set("Laxmi", 90);                // set(key, value): daalo
+marks.set("Rahul", 75);
+marks.set("Priya", 88);
+
+marks.get("Laxmi");                    // 90    get: value nikalo
+marks.has("Rahul");                    // true  has: key hai ya nahi
+marks.size;                            // 3     size: kitne items (() nahi lagta)
+marks.set("Rahul", 80);                // same key dobara → value update
+marks.delete("Priya");                 // delete: hatao
+// marks.clear();                      // clear: sab hatao
+
+for (const [name, mark] of marks) {    // loop: har [key, value] pair
+    console.log(name, mark);           // Laxmi 90, Rahul 80
+}
+console.log(marks);                    // Map(2) { 'Laxmi' => 90, 'Rahul' => 80 }
+```
+
+**Practice: har word kitni baar aaya (interview fav)**
+```js
+const words = ["apple", "mango", "apple", "kiwi", "apple", "mango"];
+const count = new Map();
+for (const w of words) {
+    count.set(w, (count.get(w) || 0) + 1);  // pehli baar undefined → 0, phir +1
+}
+console.log(count);  // Map(3) { 'apple' => 3, 'mango' => 2, 'kiwi' => 1 }
+```
+
+**Map vs Object:**
+| | Object `{}` | Map |
+|---|---|---|
+| Key ka type | sirf string (number bhi string ban jaata hai) | kuch bhi: number, boolean, object |
+| Size | `Object.keys(obj).length` | `map.size` |
+| Order | pakka nahi | jis order mein daala, wahi |
+| Loop | `for...in` / `Object.keys` | seedha `for...of` |
+```js
+const obj = {}; obj[1] = "one";
+console.log(Object.keys(obj));   // [ '1' ]  ← number string ban gaya
+const m = new Map(); m.set(1, "one");
+console.log(m.get(1));           // one      ← number hi rahi
+```
+
+**⭐ Interview**
+- **Class vs Object?** Class = blueprint, Object = us blueprint se bani asli cheez (instance).
+- **`constructor` kya hai?** Special method jo `new` lagate hi apne aap chalta hai, object ki starting values set karta hai. Ek class mein ek hi constructor.
+- **`this` kya hai?** Jis object pe method call hua, wahi object.
+- **`new` na lagao toh?** `Rectangle(2,4)` → `TypeError: Class constructor Rectangle cannot be invoked without 'new'`.
+- **Inheritance kyun?** code reuse. Common cheezein parent mein, alag cheezein child mein.
+- **`super` kya karta hai?** parent ka constructor (ya `super.method()` se parent ka method) bulata hai.
+- **Method overriding?** child class parent ka method dobara likhe, toh child wala chalta hai.
+```js
+class Square extends Rectangle {          // Rectangle ki saari cheezein mil gayi
+    constructor(side, color) {
+        super(side, side, color);          // super = parent ka constructor bulao
+    }
+}
+console.log(new Square(3, "blue").area()); // 9 (area() Rectangle se aaya)
+```
+- **`static` method**: object pe nahi, class pe call hota hai: `class MathX { static add(a,b){ return a+b } }` → `MathX.add(1,2)` = 3.
+
+---
+
+## 9. Terminal aur Folder
 ```
 pwd                        // abhi kis folder mein ho
 ls                         // is folder ki files
@@ -533,7 +1063,7 @@ nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter
 
 ---
 
-## 9. Meri Galtiyan
+## 10. Meri Galtiyan
 | Galti | Kya hua | Fix |
 |---|---|---|
 | `consol.log()` | `ReferenceError: consol is not defined` | spelling `console` |

@@ -1,0 +1,97 @@
+<!-- # Deleting elements
+
+- removeChild - Removes a specific `node` of a `parent`
+- onclick - function that triggers whenever you `click` on a button
+
+### Assignment - Add a `delete` button right next to the `todo` that deletes that todo
+
+```jsx
+
+``` -->
+
+<!DOCTYPE html>
+<html>                                          <!-- start of the page -->
+
+<head>
+    <meta charset="utf-8">                      <!-- lets the page show all letters and symbols -->
+    <meta name="viewport" content="width=device-width">  <!-- fits the page to the phone/screen width -->
+    <title>replit</title>                       <!-- text shown on the browser tab -->
+    <link href="style.css" rel="stylesheet" type="text/css" />  <!-- links a CSS file (style.css does not exist yet) -->
+</head>
+
+<body>
+    <h1>Todo list</h1>                                   <!-- page heading -->
+    <div id = "todoParent">                              <!-- parent box that holds all todos -->
+    <div id="todo-1" style = "display:flex;">         <!-- todo 1; flex puts text and button in one row -->
+        <h4>1. Take class</h4>
+        <button onclick="deleteTodo(1)">delete</button>  <!-- on click, runs deleteTodo with 1 -->
+    </div>
+    <div id="todo-2" style = "display:flex;">         <!-- todo 2, same as above -->
+        <h4>2. Go out to eat</h4>
+        <button onclick="deleteTodo(2)">delete</button>  <!-- on click, runs deleteTodo with 2 -->
+    </div>
+    </div>
+    <div>
+        <input type="text"></input>                      <!-- text box to type a new todo -->
+        <button>Add Todo</button>                         <!-- add button (no onclick yet, so it does nothing) -->
+    </div>
+</body>
+
+<script>
+    function deleteTodo(index){                                    // index = todo number sent by the button (1 or 2)
+        const element = document.getElementById("todo-"+index);   // finds the div, e.g. "todo-" + 1 = "todo-1"
+        // element.parentNode.removeChild(element);                 // working way: ask the parent box to remove this todo
+        document.getElementById("todoParent").removeChild(element);   // find the parent box (todoParent) and remove this todo from it
+
+    }
+</script>
+</html>
+
+
+<!-- # Question: Delete a todo on button click
+
+### Make a "Delete todo!" button. Each click should remove one todo (the first h2 on the page).
+
+```html
+<html>
+    <body id="body">
+        <h2>Todo 1</h2>
+        <h2>Todo 2</h2>
+        <h2>Todo 3</h2>
+        <button onclick="deleteRandomTodo()">Delete todo!</button>    // on click, runs deleteRandomTodo
+    </body>
+    <script>
+        function deleteRandomTodo() {
+            const element = document.querySelector("h2");    // finds the first h2 on the page
+            const parentElement = element.parentNode;         // gets its parent (the body)
+            parentElement.removeChild(element);               // parent removes that h2
+        }
+
+    </script>
+</html>
+```
+-->
+
+<!-- # Question: Add a new element to the page with JavaScript
+
+### Create a new div, put some text in it, and add it at the end of the body (createElement + appendChild).
+
+```html
+<html>
+
+<body>
+    <div id="topDiv">
+        hi there
+    </div>
+</body>
+
+<script>
+    const divEl = document.createElement("div");           // makes a new empty div (not on the page yet)
+    divEl.innerHTML = "hi thereadsasddsa";                 // puts text inside the new div
+    const parentEl = document.querySelector("body");       // finds the body (the parent)
+    parentEl.appendChild(divEl);                           // adds the new div at the end of the body, now it shows
+</script>
+
+</html>
+```
+-->

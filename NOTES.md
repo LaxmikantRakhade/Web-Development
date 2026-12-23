@@ -12,8 +12,9 @@
 6. [User se input](#6-user-se-input)
 7. [Promises aur Async/Await](#7-promises-aur-asyncawait)
 8. [Classes](#8-classes)
-9. [Terminal aur Folder](#9-terminal-aur-folder)
-10. [Meri Galtiyan](#10-meri-galtiyan)
+9. [DOM](#9-dom)
+10. [Terminal aur Folder](#10-terminal-aur-folder)
+11. [Meri Galtiyan](#11-meri-galtiyan)
 
 ---
 
@@ -372,6 +373,19 @@ setTimeout(function () {       // 1. kya chalana hai (callback)
     console.log("2 sec baad");
 }, 2000);                      // 2. kitni der baad (milliseconds), 1000 ms = 1 sec
 ```
+
+### setInterval: har kuch der mein code baar-baar chalao
+**Definition:** `setTimeout` ek hi baar chalata hai, `setInterval` **har X ms mein baar-baar** chalata rehta hai, jab tak band na karo.
+```js
+let ctr = 0;
+function callback() {
+    console.log(ctr);
+    ctr = ctr + 1;
+}
+setInterval(callback, 1000);   // har 1 sec: 0, 1, 2, 3 ... (week-2-js/script.js)
+```
+- Rokna ho toh: `const id = setInterval(...)` phir `clearInterval(id)`. Terminal mein **Ctrl + C**.
+- **Interview point:** `callback` likho, `callback()` nahi. `()` lagaya toh function turant ek baar chal jaata hai aur setInterval ko `undefined` milta hai.
 
 ### Callback
 **Definition:** ek function jo **doosre function ko input (argument) mein diya jaata hai**, taaki wo baad mein use chala sake ("call back" kare).
@@ -1027,7 +1041,49 @@ console.log(new Square(3, "blue").area()); // 9 (area() Rectangle se aaya)
 
 ---
 
-## 9. Terminal aur Folder
+## 9. DOM
+**Definition:** DOM = JS ke through HTML page ko padhna aur badalna (text badlo, element hatao, naya jodo).
+
+### Element dhoondhna
+```js
+document.querySelector("h3")          // pehla h3 (sirf ek element)
+document.querySelectorAll("h3")[2]    // saare h3 ki list, [2] = teesra
+document.querySelector("#todo2")      // # = id
+document.querySelector(".todo1")      // . = class
+document.getElementById("todo-1")     // id se seedha (# nahi lagta)
+```
+
+### Text badalna
+```js
+element.innerHTML = ctr;              // HTML capital! innerHtml likha toh kuch nahi badlega
+```
+
+### Element delete karna (week-2-js/index.html)
+```html
+<button onclick="deleteTodo(1)">delete</button>   <!-- click pe deleteTodo(1) chalega -->
+```
+```js
+function deleteTodo(index) {
+    const element = document.getElementById("todo-" + index); // "todo-1" wala div
+    element.parentNode.removeChild(element);                  // parent se bolo: is bachche ko hatao
+}
+```
+- `removeChild` hamesha **parent** pe chalta hai, element khud pe nahi.
+- Doosra tareeka, bina id ke: `const el = document.querySelector("h2"); el.parentNode.removeChild(el);` → har click pe pehla h2 hatega (Todo 1, phir 2, phir 3). Saare h2 khatam hone ke baad click karo toh `el` null hoga aur error aayega.
+- `element.getElementById` nahi hota. `getElementById` sirf `document` pe hai.
+- **Interview point:** onclick wala naam aur function ka naam bilkul same hona chahiye (`deleteTodo` ≠ `DeleteTodo`).
+
+### Naya element add karna (createElement + appendChild)
+```js
+const divEl = document.createElement("div");      // naya khali div banao (abhi page pe nahi hai)
+divEl.innerHTML = "hi there";                     // usme text daalo
+document.querySelector("body").appendChild(divEl); // parent (body) ke end mein jodo, ab dikhega
+```
+- `createElement` sirf banata hai. Jab tak `appendChild` nahi karoge, page pe nahi dikhega.
+
+---
+
+## 10. Terminal aur Folder
 ```
 pwd                        // abhi kis folder mein ho
 ls                         // is folder ki files
@@ -1063,7 +1119,7 @@ nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter
 
 ---
 
-## 10. Meri Galtiyan
+## 11. Meri Galtiyan
 | Galti | Kya hua | Fix |
 |---|---|---|
 | `consol.log()` | `ReferenceError: consol is not defined` | spelling `console` |
@@ -1073,3 +1129,11 @@ nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter
 | `readFileSync("a.txt")` | `ENOENT`: file nahi mili | file wale folder se chalao |
 | ek file mein do baar `const fs = ...` | `SyntaxError: Identifier 'fs' has already been declared` | ek naam ek hi baar declare karo, purana code comment karo |
 | `readFile` callback mein `err` check nahi kiya | file nahi thi toh `undefined` print hua | `if (err) {...} else {...}` lagao |
+| `querySelector("h3")[2]` | `TypeError: Cannot set properties of undefined` | `querySelectorAll("h3")[2]` |
+| `element.innerHtml = ...` | page pe kuch nahi badla | `innerHTML` (HTML capital) |
+| `onclick="deleteTodo(1)"` par function `DeleteTodo` | `ReferenceError: deleteTodo is not defined` | dono naam same rakho |
+| `element.getElementById.removeChild(...)` | `TypeError`: getElementById element pe nahi hota | `element.parentNode.removeChild(element)` |
+| `removechild(element)` | `TypeError: removechild is not a function` | `removeChild` (C capital) |
+| function `deleteElement` banaya par button mein `deleteTodo(1)` | `ReferenceError: deleteTodo is not defined` | naam kuch bhi rakho, par onclick mein wahi naam likho |
+| `<button curser:pointer>` / `style="curser:pointer"` | hand cursor nahi aaya | `style="cursor:pointer"` (CSS hamesha style="" ke andar, spelling `cursor`) |
+| `placeholder:"..."` aur `<input>...</input>` | hint text nahi dikha | `placeholder="..."` (`=` lagao), `<input>` ka closing tag nahi hota |

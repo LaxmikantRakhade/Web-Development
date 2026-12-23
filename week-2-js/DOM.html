@@ -1,0 +1,45 @@
+<!-- # Fetching elements
+
+There are 5 popular methods available for fetching DOM elements - 
+
+- querySelector
+- querySelectorAll
+- getElementById
+- getElementByClassName
+- getElementsByClassName -->
+
+
+<!Doctype html>
+<html>
+    <head>
+        <title>
+            DOM webpage 
+        </title>
+    </head>
+    <body>
+        <style>
+            #todo1{         /* # --> id &&  . ---> class (Which has id of todo1)   */
+                background-color:red;
+
+            }
+
+        </style>
+        <div>
+            <h1> to do list (Homework) </h1>
+            <h3 id = "todo1"> Science </h3>
+            <h3 id = "todo2"> Math  </h3>
+            <h3 id = "todo3"> Physics </h3>
+            <div>
+                <input="txt" placeholder="subject"><input>
+                <button style ="cursor:pointer"> add to do list </button>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
+
+<!-- 
+inspect console me -->  document.querySelector(".todo1") =>for class 
+inspect console me -->  document.querySelector("#todo2") => for id     
+inspect console me -->  document.querySelectorAll(".todo1") =>for class   
+inspect console me -->  document.querySelectorAll("#todo2") => for id      -->

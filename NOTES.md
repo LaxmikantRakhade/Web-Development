@@ -101,6 +101,13 @@ color: red;              /* naam se bhi */
 - **class vs id?** class kai elements pe (`.naam`), id ek page pe ek hi baar (`#naam`).
 - **Flexbox kya hai?** `display: flex` se elements ko line mein align karna. `justify-content` horizontal jagah set karta hai.
 
+**Text pe line (strike): `text-decoration`**
+```css
+.done { text-decoration: line-through; }   /* text ke beech se line. none = line hatao */
+```
+- JS se: `h1.style.textDecoration = "line-through"` (JS mein `-` nahi, camelCase).
+- Use: todo complete hone par use kaatna.
+
 ---
 
 ## 3. JavaScript Basics
@@ -1080,6 +1087,91 @@ divEl.innerHTML = "hi there";                     // usme text daalo
 document.querySelector("body").appendChild(divEl); // parent (body) ke end mein jodo, ab dikhega
 ```
 - `createElement` sirf banata hai. Jab tak `appendChild` nahi karoge, page pe nahi dikhega.
+
+### Complex element: element ke andar element
+```js
+const div = document.createElement("div");
+const h1 = document.createElement("h1");
+h1.innerHTML = "random text";
+div.appendChild(h1);                               // pehle h1 ko div ke andar daalo
+document.querySelector("body").appendChild(div);   // phir div ko page pe jodo
+```
+- `div.innerHTML = "<h1>..</h1>"` se bhi hota hai, par bade HTML mein string likhna mushkil hai aur galti jaldi hoti hai.
+- User ka likha text `textContent` se daalo, `innerHTML` se nahi. `innerHTML` us text ko HTML samajh kar chala sakta hai (XSS attack).
+
+### State, Component, Render (React ki neev)
+- **State:** app ka data jo badalta hai. Jaise `todos` array.
+- **Component:** ek function jo batata hai ki data screen pe kaisa dikhega.
+- **Render:** state lo, component se elements banao, page pe daalo.
+
+**Real life:** state = restaurant ki order list, component = plate sajane ka tareeka, render = khana table pe lagana.
+
+```js
+let todos = [];                                    // STATE
+let ctr = 1;
+
+function addTodo() {
+    todos.push({ id: ctr++, title: document.querySelector("input").value });
+    render();                                      // state badli, toh render bulao
+}
+function deleteTodo(id) {
+    todos = todos.filter(t => t.id !== id);        // is id ko chhod kar baaki rakho
+    render();
+}
+function todoComponent(todo) {                     // COMPONENT
+    const div = document.createElement("div");
+    const h4 = document.createElement("h4");
+    const button = document.createElement("button");
+    h4.textContent = todo.title;
+    button.textContent = "Delete";
+    button.onclick = () => deleteTodo(todo.id);
+    div.append(h4, button);
+    return div;                                    // return bhoole toh undefined milega
+}
+function render() {                                // RENDER
+    const root = document.querySelector("#todos"); // HTML mein <div id="todos"></div> chahiye
+    root.innerHTML = "";                           // purani list saaf, warna todos double dikhenge
+    todos.forEach(t => root.appendChild(todoComponent(t)));
+}
+```
+- Yaad rakho: add/delete mein **sirf state badlo aur `render()` bulao**. DOM ka kaam render karega.
+- `splice(0, 1)` pehla todo hatata hai, `splice(todos.length - 1, 1)` aakhri.
+- PDF ke Add TODO code mein `ctr` 2 se shuru hai aur badhta nahi, isliye har naye todo ki id 2 hogi. Upar wale code mein `ctr++` se ye theek hai.
+- **⭐ Interview: Virtual DOM kya hai?** Har baar poori list mita kar banana slow hai. React memory mein DOM ki copy rakhta hai, purani aur nayi copy compare karta hai (diffing), aur sirf badla hua hissa page pe update karta hai. Is process ko **reconciliation** kehte hain.
+- 📄 Poore notes: `notes/3.2 DOM Part 2.pdf`
+
+### setAttribute + index se delete (week-2-js/comlexDOM.html)
+`element.setAttribute("naam", "value")` = element pe HTML attribute lagana.
+```js
+button.setAttribute("onclick", "deleteTodoAt(" + index + ")");
+// index 2 ho toh banega: <button onclick="deleteTodoAt(2)">
+
+function deleteTodoAt(index) {
+    todos.splice(index, 1);   // index wali jagah se 1 item hatao
+    render();                 // sab buttons ko naye index mil jaate hain
+}
+```
+- Value **string** honi chahiye. Quotes bhoole (`deleteTodoAt(index)`) toh function button bante hi chal jaayega.
+- Delete ke baad index badal jaate hain, par `render()` list dobara banata hai isliye har button ka index sahi rehta hai.
+
+### Reconciliation: React page ko kaise update karta hai
+**Real life:** ghar mein sirf bulb kharab hai toh bulb badlo, poora ghar dobara mat banao.
+
+1. **State badli:** jaise naya todo add hua.
+2. **Render:** React component chala kar naya Virtual DOM (JS objects ka tree) banata hai.
+3. **Diffing:** purane aur naye tree ko compare karta hai.
+4. **Commit:** sirf badla hua hissa real DOM mein update karta hai.
+
+**Diffing ke rules**
+- Element ka type badla (`div` se `span`): purana hissa hatao, naya banao. Uske andar ki state bhi chali jaati hai.
+- Type same hai: element wahi rakho, sirf badle hue attributes/text update karo.
+- List mein `key` se pata chalta hai ki kaun sa item kaun sa hai.
+
+```jsx
+{todos.map(t => <Todo key={t.id} title={t.title} />)}   // key = unique id
+```
+- ⚠️ List ka order badalta hai ya beech se delete hota hai toh index ko `key` mat banao, state galat item pe ja sakti hai.
+- **⭐ Interview: Reconciliation kya hai?** Purane aur naye Virtual DOM ko compare karke real DOM mein kam se kam changes karne ka process. **Diffing** compare karne wala step hai, **Fiber** React ka engine hai jo ye kaam karta hai (React 16 se).
 
 ---
 

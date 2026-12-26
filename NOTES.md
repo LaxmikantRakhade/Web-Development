@@ -13,8 +13,10 @@
 7. [Promises aur Async/Await](#7-promises-aur-asyncawait)
 8. [Classes](#8-classes)
 9. [DOM](#9-dom)
-10. [Terminal aur Folder](#10-terminal-aur-folder)
-11. [Meri Galtiyan](#11-meri-galtiyan)
+10. [Node.js, ECMAScript aur Runtimes](#10-nodejs-ecmascript-aur-runtimes)
+11. [Terminal aur Folder](#11-terminal-aur-folder)
+12. [Meri Galtiyan](#12-meri-galtiyan)
+13. [Node.js PDF Notes (Runtime, npm, Bun)](#13-nodejs-pdf-notes-runtime-npm-bun)
 
 ---
 
@@ -1175,7 +1177,134 @@ function deleteTodoAt(index) {
 
 ---
 
-## 10. Terminal aur Folder
+## 10. Node.js, ECMAScript aur Runtimes
+
+### ECMAScript: JS ki rulebook
+**ECMAScript (ES)** ek **specification** hai, yaani kagaz pe likhe rules: JS ka syntax kya hoga, `let`, arrow function, `Promise`, class kaise kaam karenge. Ye khud koi code nahi chalata.
+- Real-life example: **cricket ki rulebook** (ECMAScript) vs **asli match** (Chrome / Node). Rulebook se khel nahi hota, stadium chahiye.
+- Versions: **ES6 / ES2015** sabse bada update tha (`let/const`, arrow function, class, Promise, template string). Ab har saal naya version aata hai (ES2016, ES2017...).
+- **JavaScript** = ECMAScript ke rules ka sabse famous implementation.
+
+### JS Engine: code ko chalane wali machine
+Engine JS code padhta hai, machine code mein badalta hai (JIT) aur chalata hai.
+| Engine | Kahan use hota hai | Kis language mein bana |
+|---|---|---|
+| **V8** | Chrome, Node.js, Deno | C++ |
+| **SpiderMonkey** | Firefox | C++ / Rust |
+| **JavaScriptCore** | Safari, **Bun** | C++ |
+
+### Runtime: Engine + extra powers
+**Runtime = JS Engine + extra APIs + Event Loop.** Engine sirf pure JS samajhta hai (variables, loops, Promise). `setTimeout`, `fs`, `document` engine mein nahi hote, ye runtime deta hai.
+
+| | Browser (Chrome/Safari) | Node.js | Bun |
+|---|---|---|---|
+| Engine | V8 / JavaScriptCore | V8 | JavaScriptCore |
+| Kis language mein bana | C++ | C++ | **Zig** |
+| Extra APIs | `document`, `window`, `alert`, `localStorage` | `fs`, `http`, `process`, `require` | Node wale + apne fast tools |
+| Kaam | page ko interactive banana | server, CLI tools, backend | Node jaisa, par fast (Node ka competitor) |
+
+```js
+console.log("hi there");         // har jagah chalega: ye ECMAScript + console sab runtimes dete hain
+const fs = require("fs");        // sirf Node / Bun mein. Browser mein: ReferenceError: require is not defined
+document.querySelector("h1");    // sirf browser mein. Node mein: ReferenceError: document is not defined
+```
+
+### Node.js
+- 2009 mein **Ryan Dahl** ne banaya. Chrome ka **V8 engine** browser se nikaal ke computer pe chalaya, upar se `fs`, `http` jaise modules jod diye.
+- Isse pehle JS sirf browser mein chalta tha. Node ke baad JS se **backend / server** bhi banne laga.
+- Chalana: `node index.js`
+
+### Bun
+- Naya JS runtime (2022), **Zig** language mein bana, engine **JavaScriptCore** (Safari wala).
+- Node ka competitor: zyada fast start, aur ek hi tool mein package manager (`bun install`), test runner, bundler, TypeScript seedha chalta hai.
+- Chalana: `bun index.js`
+
+### npm aur package (week-2-js/node.js)
+```
+npm init -y          // package.json banao (project ka "id card": naam, version, dependencies)
+npm install chalk    // bahar ka package download karo, node_modules/ mein aata hai
+```
+- `package.json` → kaunse packages chahiye, list. `package-lock.json` → exact version lock. `node_modules/` → asli downloaded code (GitHub pe push mat karo, `npm install` se wapas aa jaata hai).
+
+- **⭐ Interview: JavaScript aur ECMAScript mein farak?** ECMAScript = rules (specification), JavaScript = un rules ka implementation (engine + runtime mein chalta hai).
+- **⭐ Interview: Node.js kya hai?** Node.js ek **JavaScript runtime** hai jo **V8 engine** pe bana hai, browser ke bahar (server pe) JS chalane deta hai. Ye language ya framework nahi hai.
+- **⭐ Interview: Engine aur Runtime mein farak?** Engine (V8) sirf JS code chalata hai. Runtime = engine + APIs (`fs`, `setTimeout`, `document`) + event loop.
+- **⭐ Interview: Browser JS aur Node JS mein farak?** Browser mein `document`, `window` hai par file system access nahi. Node mein `fs`, `process` hai par `document` nahi.
+
+### Node.js project setup, npm, Bun (PDF notes: 4.1 nodejs-bun-js-runtimes)
+**Runtime:** wo environment jahan JS code chalta hai (server, browser, chhoti device). **V8** Google ka JS engine hai, Chrome aur Node dono mein. Mozilla ka engine **SpiderMonkey**, Safari ka **JavaScriptCore** hai.
+
+**Node install ke tareeke:** source se build, package manager (brew, chocolatey), ya nvm. Windows pe kam se kam git bash lo.
+
+```bash
+npm init -y                 # package.json banao (default values ke saath)
+node index.js               # file chalao
+npm run start               # package.json ke "scripts" wali command chalao
+npm install chalk           # external package install (node_modules/ mein aata hai)
+```
+
+**package.json ke fields:** `name` (app/library ka naam), `version`, `main` (entrypoint), `scripts` (dev commands), `keywords`, `author`, `license`, `description` (metadata).
+```json
+"scripts": {
+  "start": "node index.js"   // npm run start se ye chalega
+}
+```
+
+**Internal packages (Node ke saath pehle se):** `fs` (file read/write), `path` (path joins), `http` (server, aage padhenge).
+```js
+const fs = require('fs');
+const path = require('path');
+const filePath = path.join(__dirname, 'a.txt');  // Windows aur Linux dono pe sahi path banata hai
+fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) console.log(err);
+    else console.log(data);
+});
+```
+- `path` kyun: 1) cross-platform join (Windows `\`, Linux `/`), 2) helper functions (`__dirname`), 3) `..` wale path ko saaf karta hai.
+
+**External packages (dusre log banate hain):** `chalk` (colored terminal output), `commander` (CLI banane ke liye). npm pe page aur GitHub repo milta hai.
+```js
+const chalk = require('chalk');
+console.log(chalk.blue('Hello, world!'));
+```
+
+**Semantic versioning: `MAJOR.MINOR.PATCH`**
+- MAJOR: breaking changes. MINOR: naye features, purane se compatible. PATCH: bug fix.
+- `"chalk": "^5.3.0"` → 5.x.x ka latest, par 6.0.0 nahi (5.3.1, 5.4.0 aayenge).
+- `"chalk": "5.3.0"` → exact version.
+- `"chalk": "latest"` → sabse naya version (breaking bhi aa sakta hai).
+
+**package-lock.json:** `npm install` ke waqt sab dependencies (aur unki dependencies) ke exact versions record karta hai, taaki har machine pe same versions install hon. `node_modules/` ko GitHub pe push mat karo, wo `npm install` se wapas aa jaata hai.
+
+**Aur kaam ki commands aur concepts (mere notes)**
+```bash
+npx cowsay hi          # package ko bina global install ke ek baar chalao
+npm ci                 # package-lock.json se exact install (CI/deploy pe use hota hai)
+node --watch index.js  # file save hote hi automatic restart (Node 18.11+)
+node --env-file=.env index.js  # .env ki values process.env mein (Node 20.6+)
+```
+- **`nvm`:** Node ke alag-alag versions install aur switch karne ka tool (`nvm install 20`, `nvm use 20`).
+- **CommonJS vs ESM:** `require()` + `module.exports` purana (CommonJS) tareeka hai. `import/export` naya (ESM) hai. `package.json` mein `"type": "module"` lagao to `import` chalega.
+- **`node_modules/` ko `.gitignore` mein daalo**, taaki GitHub pe na jaye.
+- **`Cannot find module 'x'`:** package install nahi hua (`npm install x`) ya require ka path galat hai (`./` lagana bhool gaye).
+- **`process.env`:** environment variables padhne ka tareeka. Secret keys code mein hardcode mat karo, `.env` mein rakho.
+
+**Bun:** Node jaisa JS runtime, par **Zig** mein bana aur **JavaScriptCore** engine use karta hai. Benchmark mein HTTP requests zyada (Bun ~71k, Deno ~38k, Node ~14k per second, PDF ke hisaab se). Install: Linux/Mac pe `curl -fsSL https://bun.sh/install | bash`. Windows pe PowerShell se `irm bun.sh/install.ps1 | iex`.
+
+**Assignments (PDF)**
+1. **CLI word counter:** `node index.js /path/file.txt` → "You have 10 words in this file". Library: `commander`.
+2. **File-based todo CLI:** add, delete, aur mark-as-done. Data `todos.json` mein store karo.
+
+**⭐ Interview**
+- **Node.js kya hai?** V8 pe bana JS runtime, jo JS ko server pe chalata hai.
+- **Runtime vs engine?** Engine (V8) JS code chalata hai. Runtime = engine + APIs + event loop.
+- **`^` vs `~` vs exact version?** `^5.3.0` minor/patch update leta hai, `5.3.0` exact, `latest` sabse naya.
+- **package.json vs package-lock.json?** package.json = kaunse packages chahiye (range ke saath). package-lock.json = exact versions jo install hue.
+- **Bun aur Node mein farak?** Dono JS runtime hain. Bun ka engine JavaScriptCore, Node ka V8. Bun ek hi tool mein package manager, test runner, bundler bhi deta hai.
+
+---
+
+## 11. Terminal aur Folder
 ```
 pwd                        // abhi kis folder mein ho
 ls                         // is folder ki files
@@ -1211,7 +1340,7 @@ nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter
 
 ---
 
-## 11. Meri Galtiyan
+## 12. Meri Galtiyan
 | Galti | Kya hua | Fix |
 |---|---|---|
 | `consol.log()` | `ReferenceError: consol is not defined` | spelling `console` |
@@ -1229,3 +1358,150 @@ nano b.txt                   // terminal ke andar editor. Ctrl + O = save, Enter
 | function `deleteElement` banaya par button mein `deleteTodo(1)` | `ReferenceError: deleteTodo is not defined` | naam kuch bhi rakho, par onclick mein wahi naam likho |
 | `<button curser:pointer>` / `style="curser:pointer"` | hand cursor nahi aaya | `style="cursor:pointer"` (CSS hamesha style="" ke andar, spelling `cursor`) |
 | `placeholder:"..."` aur `<input>...</input>` | hint text nahi dikha | `placeholder="..."` (`=` lagao), `<input>` ka closing tag nahi hota |
+
+---
+
+## 13. Node.js PDF Notes (Runtime, npm, Bun)
+Source: `notes/4.1 nodejs-bun-js-runtimes.pdf`
+
+### Node.js kya hai
+**Kya hai:** open-source **JS runtime** jo JavaScript ko **server side** (computer pe, browser ke bahar) chalata hai. Ye Chrome ke **V8 engine** pe bana hai.
+- Code: https://github.com/nodejs/node
+
+**Runtime:** wo environment jahan JS code chalta hai. Ye server, browser, ya chhoti device (jaise smartwatch) ho sakta hai.
+
+**V8 engine:** Google ka open-source JS engine. Chrome aur Node dono mein use hota hai.
+
+| Browser / Runtime | JS engine |
+|---|---|
+| Google Chrome, Node.js | **V8** |
+| Mozilla Firefox | **SpiderMonkey** |
+| Safari, Bun | **JavaScriptCore** |
+
+### Node install ke tareeke
+- Source se build karna (GitHub se).
+- Package manager use karna: `brew` (Mac), `chocolatey` (Windows).
+- **nvm** (Node Version Manager): ek hi machine pe alag-alag Node versions chalane ke liye.
+- Ubuntu pe guide: DigitalOcean ka "How to install Node.js on Ubuntu 22.04".
+- Windows pe kam se kam **git bash** install karo.
+
+### Node project shuru karna
+```bash
+npm init -y            # package.json banao (default values ke saath)
+```
+```js
+// index.js
+let firstName = "Harkirat Singh";
+console.log(firstName);
+```
+```bash
+node index.js          # file chalao
+```
+**package.json mein script jodo:**
+```json
+"scripts": {
+  "start": "node index.js"
+}
+```
+```bash
+npm run start          # upar wali script chalao
+```
+
+**package.json ke fields (metadata):**
+- `name`: app / website / library ka naam
+- `version`: abhi ka version (jaise `1.0.0`)
+- `main`: entrypoint (jaise `index.js`)
+- `scripts`: dev ke liye commands
+- `keywords`, `author`, `license`, `description`: metadata
+
+### npm (Node Package Manager)
+**Kya hai:** JavaScript ka package manager. Libraries aur dependencies manage karta hai: install, update, remove. Rust ka package manager `cargo` hai.
+
+```bash
+npm init               # project shuru karo
+npm run test           # scripts chalao
+npm install chalk      # external dependency install karo
+```
+
+```js
+const chalk = require('chalk');
+console.log(chalk.blue('Hello, world!'));
+console.log(chalk.red.bold('This is an error message.'));
+console.log(chalk.green.underline('This is a success message.'));
+```
+
+### Internal packages (Node ke saath pehle se)
+1. **`fs`**: Filesystem, file read / write / update.
+2. **`path`**: path se jude kaam.
+3. **`http`**: HTTP server banana (agle class mein).
+
+```js
+const fs = require('fs');
+const path = require('path');
+const filePath = path.join(__dirname, 'a.txt');
+
+fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) console.log(err);
+    else console.log(data);
+});
+```
+
+**`path` kyun use karein?**
+1. **Cross-platform join:** Windows mein `Users\kirat\dir`, Linux mein `Users/kirat/dir`. `path.join` dono pe sahi banata hai.
+2. **Helper functions:** jaise `__dirname` (file ka folder).
+3. **Normalize:** `/Users/kirat/Projects/../../Projects` ko saaf karke `/Users/kirat/Projects` banata hai.
+
+### External packages
+Dusre log banate aur maintain karte hain. Hum bas unka code use karte hain.
+- Example: `express`, `chalk`
+- npm page par details milti hain (jaise https://www.npmjs.com/package/chalk), aur kai packages ka GitHub repo bhi hota hai.
+
+### Semantic Versioning (SemVer)
+Format: **`MAJOR.MINOR.PATCH`** (jaise `5.3.0`)
+- **MAJOR:** bade changes ya breaking changes.
+- **MINOR:** naye features, purane se compatible.
+- **PATCH:** bug fix, purane se compatible.
+
+**package.json mein version ka matlab:**
+| Likha hai | Matlab |
+|---|---|
+| `"chalk": "^5.3.0"` | 5.3.0 ya usse naya 5.x.x (6.0.0 nahi). Jaise 5.3.1, 5.4.0, 5.5.0 |
+| `"chalk": "5.3.0"` | exact version hi |
+| `"chalk": "latest"` | sabse naya version (breaking bhi ho sakta hai) |
+
+### package-lock.json
+- Record karta hai exact versions of **sabhi dependencies aur unki sub-dependencies** jo `npm install` ke time install hue.
+- **Consistency:** har machine pe same versions install hote hain, isliye "mere computer pe chalta hai" wali problem kam hoti hai.
+- Real examples: code100x ka `cms` aur `daily-code` repo.
+
+### Bun
+- Node jaisa hi **JS runtime**, server side ke liye.
+- Engine: **JavaScriptCore**. Bun **Zig** language mein bana hai.
+- Benchmark (PDF ke hisaab se, Linux x64, HTTP requests per second): Bun ~71,375, Deno ~38,445, Node.js ~14,525.
+- Install:
+  - Linux / Mac: `curl -fsSL https://bun.sh/install | bash`
+  - Windows (PowerShell): `powershell -c "irm bun.sh/install.ps1 | iex"`
+
+### Assignments (PDF se)
+**1. CLI: word counter**
+- Input: `node index.js /Users/kirat/file.txt`
+- Output: `You have 10 words in this file`
+- Library: `commander` (https://www.npmjs.com/package/commander)
+
+**2. Filesystem based todo list**
+- CLI se: 1) todo add, 2) todo delete, 3) todo mark as done.
+- Saara data `todos.json` file mein store karo.
+
+### Commander ka error (PDF ka example)
+Code mein `program.command('count').description(...).argument(...)` chalane par error aaya: `TypeError: program.command(...).description(...).argument is not a function`. PDF mein is error ka fix nahi likha hai. Pehle `npm ls commander` se installed version dekho, aur `.argument()` wale method ka docs check karo (https://www.npmjs.com/package/commander).
+
+### ⭐ Interview
+- **Node.js kya hai?** V8 engine pe bana JS runtime, jo JS ko server par chalata hai.
+- **Runtime kya hai?** Wo environment jahan code chalta hai (server, browser, device).
+- **V8 kya hai?** Google ka open-source JS engine, jo Chrome aur Node dono mein hai.
+- **npm kya hai?** JavaScript ka package manager (libraries install / update / manage).
+- **`package.json` vs `package-lock.json`?** `package.json` = kaunse packages chahiye (range ke saath). `package-lock.json` = exact versions jo install hue.
+- **`^5.3.0` ka matlab?** 5.x.x ka latest, 6.0.0 nahi.
+- **Bun kya hai?** Node ka alternative JS runtime, JavaScriptCore engine aur Zig mein bana.
+- **`path` module kyun?** Cross-platform paths aur path normalize karne ke liye.
+- **Internal vs external package?** Internal: Node ke saath aate hain (`fs`, `path`, `http`). External: npm se install karte hain (`chalk`, `express`).

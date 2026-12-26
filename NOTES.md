@@ -1304,6 +1304,14 @@ node --env-file=.env index.js  # .env ki values process.env mein (Node 20.6+)
 
 ---
 
+### __dirname aur path.join (week-2-js/node.js/index.js)
+- `__dirname`: us file ka absolute folder path (jahan `index.js` hai).
+- `__dirname + "/index.js"`: string jodna. Kaam karta hai, lekin `..` ko normalize nahi karta aur Windows par `\` separator ke saath galat ho sakta hai.
+- `path.join(__dirname, "../../index.js", "/projects", "/index.js")`: safe tareeka. `..` = ek folder upar. Aage ke `/` wale segments bhi relative join hote hain (`path.resolve` se alag).
+- `require("path")` Node ke saath aata hai, install nahi karna padta.
+
+⭐ **Interview:** `__dirname` vs `process.cwd()`? `__dirname` = file kahan hai. `process.cwd()` = terminal kahan se chala. `path.join` vs `path.resolve`? `join` segments ko jodta hai, `resolve` absolute path banata hai (absolute segment aaye to wahin se reset).
+
 ## 11. Terminal aur Folder
 ```
 pwd                        // abhi kis folder mein ho
@@ -1474,6 +1482,43 @@ Format: **`MAJOR.MINOR.PATCH`** (jaise `5.3.0`)
 - **Consistency:** har machine pe same versions install hote hain, isliye "mere computer pe chalta hai" wali problem kam hoti hai.
 - Real examples: code100x ka `cms` aur `daily-code` repo.
 
+### dependencies (package.json)
+**Kya hai:** `package.json` ka wo field jahan project ko chalne ke liye chahiye packages aur unke version range likhe hote hain.
+```json
+"dependencies": {
+  "chalk": "^6.0.1"
+}
+```
+- **Key (`chalk`):** package ka naam (npm pe same naam se milta hai).
+- **Value (`^6.0.1`):** version range. `^` ka matlab 6.x.x ka latest, 7.0.0 nahi.
+- **`npm install chalk`** se ye line apne-aap add hoti hai aur package `node_modules/` mein aata hai.
+- Field ka naam `dependencies` hai, isliye ye package production ke liye zaroori hai.
+
+**chalk v6 ESM-only hai:** `require()` se load nahi hota, `import` se hota hai. Isliye `index.mjs` mein `import chalk from 'chalk'` chalta hai, `index.js` (CommonJS) mein `require('chalk')` nahi.
+
+⭐ **Interview:** `dependencies` vs `devDependencies`? `dependencies` = app chalne ke liye zaroori (jaise `chalk`). `devDependencies` = sirf development ke liye (jaise testing tools). `npm install <pkg> --save-dev` se devDependencies mein jaata hai.
+
+### Project share kaise karein (node_modules nahi bhejte)
+**Problem:** `node_modules/` folder bahut bada hota hai (hazaron files). Use zip karke bhejna ya GitHub par push karna galat hai.
+
+**Solution:** Sirf ye files bhejo, `node_modules` nahi:
+1. **`package.json`**: kaunse packages chahiye (`dependencies`) aur project ki info.
+2. **`package-lock.json`**: exact versions, taaki dono ke computer pe same versions install hon.
+3. **Apna code** (jaise `index.js` ya `index.mjs`).
+
+**Friend kya kare:**
+```
+npm install
+node index.js
+```
+`npm install` `package.json` padhta hai, `package-lock.json` ke exact versions download karta hai, aur `node_modules/` apne-aap bana deta hai.
+
+**Ek tareeka se samjho:** `package.json` ek shopping list hai, `package-lock.json` us list ke exact brand ki list hai, aur `node_modules` wo saamaan hai jo dukaan se khareeda gaya. Saamaan kisi ko dene ki zaroorat nahi, list dono bhej do aur wo khud khareed lega.
+
+**GitHub par bhi yahi rule:** `.gitignore` mein `node_modules` likha hota hai, taaki wo push na ho.
+
+⭐ **Interview:** `node_modules` ko git mein kyun nahi daalte? Wo bada hai, machine-specific hai, aur `package.json` + `package-lock.json` se `npm install` se dubara ban jaata hai.
+
 ### Bun
 - Node jaisa hi **JS runtime**, server side ke liye.
 - Engine: **JavaScriptCore**. Bun **Zig** language mein bana hai.
@@ -1487,6 +1532,118 @@ Format: **`MAJOR.MINOR.PATCH`** (jaise `5.3.0`)
 - Input: `node index.js /Users/kirat/file.txt`
 - Output: `You have 10 words in this file`
 - Library: `commander` (https://www.npmjs.com/package/commander)
+
+#### Key terms (pehle ye samjho)
+
+- **CLI (Command Line Interface):** terminal mein command likh kar program chalana, jaise `node create_cli.js count z.txt`.
+- **Argument:** command ke saath di gayi value, jaise `z.txt`.
+- **Option / flag:** `-h`, `--help`, `--version` jaise switches.
+- **`process.argv`:** Node ka built-in array jo command line ki saari cheezein rakhta hai.
+  - Example: `node countWord.js z.txt` chalaane par `process.argv` = `["/usr/bin/node", "/path/countWord.js", "z.txt"]`.
+  - Isliye `process.argv[2]` = `"z.txt"`.
+- **`commander`:** npm library jo CLI banane ka kaam aasan karti hai. Arguments parse karti hai, `--help` aur `--version` apne aap banati hai, aur har command ke liye function (`.action()`) jodne deti hai.
+
+#### Dono files ka farak
+
+| | `countWord.js` | `create_cli.js` |
+|---|---|---|
+| File ka naam kahan se aata hai | `process.argv[2]` (manual) | `commander` ka `.argument('<file>')` |
+| Library | Koi nahi (sirf built-in `fs`) | `commander` (`npm install commander`) |
+| Run command | `node countWord.js z.txt` | `node create_cli.js count z.txt` |
+| Help (`-h`) | Nahi | Haan, apne aap |
+| Output | Sirf number: `5` | Sentence: `You have 5 words in this file` |
+| Kab use karein | Chhota, ek hi kaam | Kai commands wali CLI (jaise `count`, `add`, `delete`) |
+
+**Example: dono ka output (`z.txt` mein 5 words ho to)**
+
+```bash
+node countWord.js z.txt
+# 5
+
+node create_cli.js count z.txt
+# You have 5 words in this file
+
+node create_cli.js -h
+# Usage: counter [options] [command]
+# ...
+```
+
+#### Kya badla aur kyun (word count ka fix)
+
+- **Update:** `countWord.js` ko instructor ke code (screenshot) se replace kiya gaya: space count + 1 wala logic, `process.argv[2]` ke saath. Ye `"hello\nworld"` jaise multi-line text par galat count dega (1 ki jagah 2 hona chahiye). Sahi method wahi hai jo neeche `split(/\s+/).filter(Boolean)` ke roop mein likha hai.
+
+- **Pehle galat:** `fs.reradFile` (typo), `filename` (variable `fileName` tha), `main(z.txt)` (quotes nahi), aur sirf spaces gin kar `+1` karna.
+- **Problem:** `"hello\nworld"` mein ek hi space hai, lekin 2 words hain. Isliye space-count galat tha.
+- **Ab sahi:** `data.split(/\s+/).filter(Boolean).length`
+  - `split(/\s+/)`: spaces, newlines, tabs, sab par text ko tod deta hai.
+  - `filter(Boolean)`: khaali strings (jaise file ke shuru ki jagah) hata deta hai.
+  - Example: `"  hello   world\n"` → `["", "hello", "world", ""]` → filter ke baad `2`.
+- **Line count ka bhi fix:** `split('\n')` file ke end ke newline ki wajah se ek extra count deta tha. `wc -l` aur ye alag the.
+
+#### `commander` library (detail mein)
+
+**Kya hai?** `commander` ek npm package hai jo Node.js mein CLI banane ka kaam aasan karta hai. Ye tumhare liye arguments padhta hai, help text banata hai, aur sahi command ko sahi function tak bhejta hai.
+
+**Install:** `npm install commander` (project folder mein; `package.json` mein `dependencies` mein add hota hai).
+
+**Main pieces (`create_cli.js` se):**
+
+```js
+const { Command } = require('commander');   // 1. Command class import
+const program = new Command();              // 2. main program object
+
+program
+  .name('counter')                          // 3. program ka naam (help mein dikhta hai)
+  .description('CLI to do file based tasks')// 4. short description
+  .version('0.8.0');                        // 5. --version ke liye
+
+program.command('count')                    // 6. sub-command: `count`
+  .description('Count the number of words in a file')
+  .argument('<file>', 'file to count')      // 7. <file> = zaroori argument
+  .action((file) => {                       // 8. jab `count` chale, ye function chalega
+    // file = wo value jo user ne diya, jaise "z.txt"
+  });
+
+program.parse();                            // 9. command line padho aur sahi action chalao
+```
+
+| Method | Kaam | Example |
+|---|---|---|
+| `new Command()` | Naya program banata hai | `const program = new Command();` |
+| `.name(...)` | Program ka naam | `.name('counter')` |
+| `.description(...)` | Help mein text | `.description('...')` |
+| `.version(...)` | `--version` ka output | `.version('0.8.0')` |
+| `.command(...)` | Naya sub-command | `.command('count')` |
+| `.argument('<x>')` | Zaroori argument (`<>`) | `.argument('<file>')` |
+| `.action(fn)` | Command chalne par ye function | `.action((file) => {...})` |
+| `.parse()` | Command line ko padh kar kaam karo | `program.parse();` |
+
+**Flow (jab tum chalaate ho `node create_cli.js count z.txt`):**
+1. `commander` dekhta hai pehla word `count` hai → `count` command match.
+2. `z.txt` ko `<file>` argument mein daalta hai.
+3. `.action((file) => ...)` ko `file = "z.txt"` ke saath chalata hai.
+
+**Kyun use karein?** Plain `process.argv` se:
+- `--help` aur `--version` khud likhne padte.
+- Galat command ya missing argument par error message khud likhna padta.
+- Naye commands jodna mushkil hota.
+
+`commander` ye sab apne aap karti hai.
+
+**Common error:** `Cannot find module 'commander'` ka matlab package install nahi hai. Fix: `npm install commander` project folder mein.
+
+#### Setup aur run
+
+1. `cd Web-Development/week-2-js/node.js`
+2. `npm install commander` (sirf ek baar; warna `Cannot find module 'commander'` aata hai)
+3. `node create_cli.js count <file>`
+
+#### ⭐ Interview
+
+- **`process.argv` kya hai?** Array jo command line arguments rakhta hai: `[0]` = node ka path, `[1]` = script ka path, `[2]` onwards = user ke diye arguments.
+- **Commander kyun use karte hain?** Help, version, options aur validation apne aap milte hain; plain `process.argv` mein ye sab khud likhna padta hai.
+- **`split(/\s+/)` vs `split(' ')`?** `split(' ')` sirf space par todta hai; `split(/\s+/)` spaces, tabs, newlines sab par todta hai, aur consecutive spaces ko ek maanta hai.
+- **`filter(Boolean)` kya karta hai?** Falsy values (`""`, `0`, `null`) hata deta hai. Word count mein ye khaali strings hatane ke liye use hota hai.
 
 **2. Filesystem based todo list**
 - CLI se: 1) todo add, 2) todo delete, 3) todo mark as done.

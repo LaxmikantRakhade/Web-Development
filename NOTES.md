@@ -1662,3 +1662,29 @@ Code mein `program.command('count').description(...).argument(...)` chalane par 
 - **Bun kya hai?** Node ka alternative JS runtime, JavaScriptCore engine aur Zig mein bana.
 - **`path` module kyun?** Cross-platform paths aur path normalize karne ke liye.
 - **Internal vs external package?** Internal: Node ke saath aate hain (`fs`, `path`, `http`). External: npm se install karte hain (`chalk`, `express`).
+
+---
+
+## 4.2 | HTTP Servers (Express)
+
+Notion page: https://petal-estimate-4e9.notion.site/Intro-to-HTTP-26c5803f153b4401aa76e9fac08ac427 (PDF: `notes/4.2 http-servers-express.pdf`)
+
+### Framework aur language
+
+Har backend framework kisi ek language mein likha hota hai. Framework = us language mein ready-made tools (routing, server, JSON handling) jo tumhe dobara na likhne pade.
+
+| Framework | Language |
+|---|---|
+| Express | Node.js (JavaScript) |
+| Spring Boot | Java |
+| actix-web | Rust |
+| gurrela (image mein yahi likha hai) | Go |
+
+- **Express** Node.js ka sabse popular HTTP framework hai. Ye routes (`app.get`, `app.post`) aur middleware deta hai.
+- Har framework ka kaam same hai: incoming HTTP request lena, handler chalana, response bhejna. Bas syntax aur language alag hai.
+
+### ⭐ Interview
+
+- **Express kya hai?** Node.js ka minimal web framework jo HTTP server aur routing ko aasan banata hai.
+- **Framework aur library mein farak?** Framework aapka code structure decide karta hai (hum usme code fit karte hain); library aap chahe to call karte ho.
+- **Node.js mein HTTP server bina Express ke?** Haan, built-in `http` module se, lekin routing, body parsing aur error handling khud likhni padti hai.
